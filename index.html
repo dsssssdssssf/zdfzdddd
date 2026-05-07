@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Giants Gym | نظام إدارة الاشتراكات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f5f9fe;
+            font-family: 'Cairo', 'Tajawal', 'Segoe UI', sans-serif;
+            color: #1e2a47;
+            padding-bottom: 40px;
+        }
+        .app { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+        /* الهيدر */
+        .gym-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 70px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e2eef7;
+        }
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e5a4a, #2c8d6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo-area span { font-size: 0.8rem; color: #5a7a6e; }
+        /* كروت الإحصائيات */
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.3rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 32px;
+            padding: 1.2rem 1.8rem;
+            flex: 1;
+            min-width: 180px;
+            border: 1px solid #e6f0f5;
+            transition: 0.25s;
+        }
+        .stat-card:hover { transform: translateY(-4px); }
+        .stat-card h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #5a6e85;
+            margin-bottom: 0.5rem;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1f6e5a;
+        }
+        .recent-preview {
+            font-size: 0.75rem;
+            margin-top: 0.6rem;
+            color: #5b7c6e;
+        }
+        /* أزرار السنوات */
+        .years-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            justify-content: center;
+            margin: 1.8rem 0 1.2rem;
+        }
+        .year-btn {
+            background: white;
+            border: 1px solid #cde0ea;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c5a4a;
+        }
+        .year-btn.active {
+            background: #1f6e5a;
+            color: white;
+            border-color: #1f6e5a;
+        }
+        .year-btn:hover:not(.active) { background: #ecf7f2; }
+        /* شبكة الأشهر */
+        .months-grid {
+            background: white;
+            border-radius: 36px;
+            padding: 1.8rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+            gap: 14px;
+            border: 1px solid #eef3f8;
+        }
+        .month-card {
+            background: #fafefe;
+            text-align: center;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #e0ecf2;
+            transition: 0.2s;
+        }
+        .month-card:hover {
+            background: #e1f0ea;
+            transform: translateY(-3px);
+        }
+        /* شريط التحكم (بحث + طباعة + رجوع) */
+        .section-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 20px 0 25px;
+        }
+        .search-box {
+            background: white;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            padding: 6px 20px;
+            gap: 10px;
+            border: 1px solid #d6e4ed;
+            flex: 1;
+            max-width: 280px;
+        }
+        .search-box input {
+            border: none;
+            padding: 10px 0;
+            background: transparent;
+            width: 100%;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .btn-print {
+            background: #2c5a4a;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            gap: 10px;
+            transition: 0.2s;
+        }
+        .btn-print:hover {
+            background: #1f4a3d;
+            transform: scale(1.02);
+        }
+        .btn-back {
+            background: #ecf3f0;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            gap: 8px;
+            color: #2c5a4a;
+        }
+        .btn-back:hover {
+            background: #dde9e4;
+        }
+        /* الجدول */
+        .table-container {
+            background: white;
+            border-radius: 32px;
+            overflow-x: auto;
+            border: 1px solid #eef3f8;
+            -webkit-overflow-scrolling: touch;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+        th {
+            background: #f0f7fc;
+            padding: 16px 12px;
+            text-align: right;
+            font-weight: 700;
+            color: #1f5e4e;
+        }
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eef3f8;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        .status-active { background: #e0f2e9; color: #1e6f4a; }
+        .status-warning { background: #fff0db; color: #c97e00; }
+        .status-expired { background: #ffe8e6; color: #bc3f2e; }
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            margin: 0 5px;
+            cursor: pointer;
+            color: #6c8da8;
+            transition: 0.15s;
+        }
+        .action-btn.edit:hover { color: #2a8b72; }
+        .action-btn.delete:hover { color: #dc6b4a; }
+        /* الأزرار العائمة (تظهر دائماً) */
+        .fab-add, .expired-float {
+            position: fixed;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 1000;
+            border: none;
+            transition: 0.2s;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        .fab-add {
+            bottom: 30px;
+            left: 30px;
+            background: #1f6e5a;
+        }
+        .fab-add:hover { background: #0f5443; transform: scale(1.03); }
+        .expired-float {
+            bottom: 30px;
+            right: 30px;
+            background: #bc3f2e;
+            font-size: 28px;
+        }
+        .expired-float:hover { background: #9e3324; transform: scale(1.03); }
+        /* مودال الإضافة والتعديل */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 1200;
+            backdrop-filter: blur(3px);
+        }
+        .modal-card {
+            background: white;
+            max-width: 520px;
+            width: 90%;
+            border-radius: 48px;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.2);
+            border: 1px solid rgba(31,110,90,0.2);
+        }
+        .modal-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f6e5a;
+            margin-bottom: 1.2rem;
+            text-align: center;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .modal-card label {
+            display: block;
+            font-weight: 600;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            color: #2c5a4a;
+        }
+        .modal-card input, .modal-card select {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border-radius: 60px;
+            border: 1.5px solid #dee9ef;
+            font-family: inherit;
+        }
+        .modal-card input:focus, .modal-card select:focus {
+            outline: none;
+            border-color: #2c8d6e;
+            box-shadow: 0 0 0 3px rgba(44,141,110,0.2);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+        #closeModalBtn {
+            background: #ecf3f0;
+            color: #2c5a4a;
+            border: 1px solid #d0e2da;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        #closeModalBtn:hover {
+            background: #dfeae5;
+            transform: translateY(-2px);
+        }
+        #saveSubscriptionBtn {
+            background: #1f6e5a;
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(31,110,90,0.2);
+        }
+        #saveSubscriptionBtn:hover {
+            background: #155e4c;
+            transform: translateY(-2px);
+        }
+        /* صفحة الاشتراكات المنتهية */
+        .page-view {
+            background: white;
+            border-radius: 36px;
+            padding: 1.5rem;
+        }
+        .hide-view { display: none; }
+        .back-home {
+            background: none;
+            border: none;
+            color: #1f6e5a;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            font-size: 1rem;
+        }
+        /* تحسين الطباعة لجميع الأجهزة */
+        @media print {
+            .no-print, .fab-add, .expired-float, .section-controls, .action-btn, .stats-row, .years-bar, .months-grid, .gym-header, .back-home {
+                display: none !important;
+            }
+            body, .app, .table-container, table {
+                background: white;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .table-container {
+                overflow-x: visible !important;
+                border: none !important;
+            }
+            table {
+                width: 100% !important;
+                min-width: 0 !important;
+                border-collapse: collapse !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 8px !important;
+                font-size: 12px !important;
+            }
+            h2 {
+                text-align: center;
+                margin-bottom: 15px;
+                color: #1f6e5a;
+                font-size: 18px;
+            }
+        }
+        @media (max-width: 640px) {
+            .app { padding: 1rem; }
+            .stat-card { padding: 1rem; }
+            .fab-add, .expired-float {
+                width: 54px;
+                height: 54px;
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="gym-header no-print">
+        <div class="logo-area">
+            <h1>🏋️ Giants Gym</h1>
+            <span>نظام إدارة الاشتراكات</span>
+        </div>
+        <div><i class="fas fa-dumbbell"></i> لوحة التحكم</div>
+    </div>
+    <div id="dashboardView">
+        <div class="stats-row no-print">
+            <div class="stat-card"><h3>المشتركين النشطين</h3><div class="stat-number" id="totalSubsCount">0</div></div>
+            <div class="stat-card"><h3>آخر المشتركين</h3><div id="lastSubsList" class="recent-preview">—</div></div>
+        </div>
+        <div class="years-bar no-print" id="yearsContainer"></div>
+        <div id="monthsPanel" class="months-grid no-print" style="display: none;"></div>
+        <div id="monthlyTableView" class="hide-view"></div>
+    </div>
+    <div id="expiredSubsPage" class="hide-view page-view">
+        <button class="back-home no-print" id="backHomeFromExpired"><i class="fas fa-arrow-right"></i> العودة</button>
+        <h2>اشتراكات منتهية</h2>
+        <div class="table-container"><table id="expiredTable"><thead><tr><th>#</th><th>الاسم</th><th>تاريخ الانتهاء</th><th>انتهى منذ</th><th>المبلغ (د.أ)</th><th>حالة السداد</th></tr></thead><tbody id="expiredTableBody"></tbody></table></div>
+    </div>
+</div>
+<!-- الأزرار العائمة (ظاهرة دائماً) -->
+<button class="fab-add no-print" id="fabAddBtn"><i class="fas fa-plus"></i></button>
+<button class="expired-float no-print" id="expiredFloatBtn"><i class="fas fa-calendar-times"></i></button>
+
+<div id="subscriptionModal" class="modal">
+    <div class="modal-card">
+        <h3><i class="fas fa-user-plus"></i><span id="modalTitle">إضافة اشتراك جديد</span></h3>
+        <label>اسم المشترك</label><input type="text" id="subName" placeholder="مثال: أحمد الجندي">
+        <label>تاريخ البدء</label><input type="date" id="startDate">
+        <label>تاريخ الانتهاء</label><input type="date" id="endDate">
+        <label>المبلغ (دينار أردني)</label><input type="number" id="amount" placeholder="المبلغ">
+        <label>حالة السداد</label><select id="paymentStatus"><option value="مدفوع">✅ مدفوع</option><option value="منتظر">⏳ منتظر</option></select>
+        <div class="modal-actions"><button id="closeModalBtn">إلغاء</button><button id="saveSubscriptionBtn">حفظ</button></div>
+    </div>
+</div>
+
+<script>
+    let subscriptions = [], activeYear = null, currentSearchKeyword = "", editId = null, currentTableViewMonthYear = null, originalTitle = "Giants Gym | نظام إدارة الاشتراكات";
+    function formatDate(d) { if (!d) return ""; let date = new Date(d); let day = date.getDate().toString().padStart(2,'0'); let month = (date.getMonth()+1).toString().padStart(2,'0'); let year = date.getFullYear(); return `${day} / ${month} / ${year}`; }
+    function getYearMonthFromDate(dateStr) { let d = new Date(dateStr); return `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}`; }
+    function saveToLocal() { localStorage.setItem("giants_gym_subs", JSON.stringify(subscriptions)); }
+    function loadData() {
+        let stored = localStorage.getItem("giants_gym_subs");
+        if (stored) subscriptions = JSON.parse(stored);
+        else subscriptions = [];
+        // إزالة أي بيانات قديمة أو مشترك "عمر منسي"
+        subscriptions = subscriptions.filter(sub => sub.name !== "عمر منسي" && !(sub.startDate && sub.startDate.startsWith("2024")));
+        subscriptions.forEach(sub => { if (!sub.paymentStatus) sub.paymentStatus = "مدفوع"; if (!sub.monthYear) sub.monthYear = getYearMonthFromDate(sub.startDate); });
+        saveToLocal();
+    }
+    function updateDashboardStats() { let today = new Date(); today.setHours(0,0,0,0); let active = subscriptions.filter(sub => new Date(sub.endDate) >= today); document.getElementById("totalSubsCount").innerText = active.length; let last5 = [...subscriptions].sort((a,b)=>b.id - a.id).slice(0,4); document.getElementById("lastSubsList").innerHTML = last5.length ? last5.map(s => `🏋️ ${s.name} (${formatDate(s.startDate)})`).join('<br>') : "لا يوجد مشتركين بعد"; }
+    function renderYears() { let years = ["2026","2027","2028","2029","2030"]; document.getElementById("yearsContainer").innerHTML = years.map(y => `<button class="year-btn" data-year="${y}">${y}</button>`).join(''); document.querySelectorAll('.year-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); activeYear = btn.dataset.year; showMonthsForYear(activeYear); })); }
+    function showMonthsForYear(year) { let monthsPanel = document.getElementById("monthsPanel"); document.getElementById("monthlyTableView").classList.add("hide-view"); monthsPanel.style.display = "grid"; let monthNames = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]; monthsPanel.innerHTML = monthNames.map((m,i) => `<div class="month-card" data-month="${i+1}">${m} ${i+1}</div>`).join(''); document.querySelectorAll('.month-card').forEach(card => card.addEventListener('click', () => { let monthNum = parseInt(card.dataset.month); let key = `${year}-${monthNum.toString().padStart(2,'0')}`; currentTableViewMonthYear = key; currentSearchKeyword = ""; renderMonthlyTable(key); monthsPanel.style.display = "none"; })); }
+    function renderMonthlyTable(key) { let [year, month] = key.split('-'); let monthNamesAr = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]; let html = `<div class="section-controls no-print"><div class="search-box"><i class="fas fa-search"></i><input type="text" id="monthlySearchInput" placeholder="بحث..."></div><button class="btn-print" id="printTableBtn"><i class="fas fa-print"></i> طباعة الجدول</button><button class="btn-back" id="backToMonthsBtn"><i class="fas fa-chevron-right"></i> رجوع</button></div><h2>📋 اشتراكات شهر ${monthNamesAr[parseInt(month)-1]} ${year} - Giants Gym</h2><div class="table-container"><table id="monthlySubsTable"><thead><tr><th>#</th><th>الاسم</th><th>تاريخ البدء</th><th>تاريخ الانتهاء</th><th>المبلغ (د.أ)</th><th>حالة السداد</th><th>حالة الاشتراك</th><th>إجراءات</th></tr></thead><tbody id="monthlyTableBody"></tbody></table></div>`; let viewDiv = document.getElementById("monthlyTableView"); viewDiv.innerHTML = html; viewDiv.classList.remove("hide-view"); document.getElementById("backToMonthsBtn").addEventListener("click", () => { viewDiv.classList.add("hide-view"); document.getElementById("monthsPanel").style.display = "grid"; currentTableViewMonthYear = null; }); document.getElementById("monthlySearchInput").addEventListener("input", (e) => { currentSearchKeyword = e.target.value.trim().toLowerCase(); refreshMonthlyTable(key); }); document.getElementById("printTableBtn").addEventListener("click", () => printTable(key)); refreshMonthlyTable(key); }
+    function refreshMonthlyTable(key) { let filtered = subscriptions.filter(s => s.monthYear === key); if (currentSearchKeyword) filtered = filtered.filter(s => s.name.toLowerCase().includes(currentSearchKeyword)); filtered.sort((a,b)=> new Date(a.startDate) - new Date(b.startDate)); let tbody = document.getElementById("monthlyTableBody"); if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;">🚫 لا توجد اشتراكات، اضغط زر + للإضافة</td></tr>`; return; } tbody.innerHTML = filtered.map((sub,idx) => { let stClass = getStatusClass(sub.endDate); let stText = getStatusText(sub.endDate); return `<tr><td>${idx+1}</td><td><strong>${sub.name}</strong></td><td>${formatDate(sub.startDate)}</td><td>${formatDate(sub.endDate)}</td><td>${sub.amount} د.أ</td><td><span class="status-badge" style="background:${sub.paymentStatus==='مدفوع'?'#dff0e7':'#fff0db'}">${sub.paymentStatus==='مدفوع'?'✅ مدفوع':'⏳ منتظر'}</span></td><td><span class="status-badge ${stClass}">${stText}</span></td><td><button class="action-btn edit" data-id="${sub.id}"><i class="fas fa-edit"></i></button> <button class="action-btn delete" data-id="${sub.id}"><i class="fas fa-trash-alt"></i></button></td></tr>`; }).join(''); document.querySelectorAll('.edit').forEach(btn => btn.addEventListener('click', () => openEditModal(parseInt(btn.dataset.id)))); document.querySelectorAll('.delete').forEach(btn => btn.addEventListener('click', () => { if (confirm("حذف الاشتراك نهائياً؟")) deleteSubscription(parseInt(btn.dataset.id)); })); }
+    function getStatusClass(d) { let today = new Date(); today.setHours(0,0,0,0); let diff = Math.ceil((new Date(d)-today)/86400000); if (diff < 0) return "status-expired"; if (diff <= 3) return "status-warning"; return "status-active"; }
+    function getStatusText(d) { let today = new Date(); today.setHours(0,0,0,0); let diff = Math.ceil((new Date(d)-today)/86400000); if (diff < 0) return "منتهي"; if (diff === 0) return "ينتهي اليوم"; if (diff <= 3) return `ينتهي خلال ${diff} أيام`; return "فعال"; }
+    function deleteSubscription(id) { subscriptions = subscriptions.filter(s => s.id !== id); saveToLocal(); updateDashboardStats(); if (currentTableViewMonthYear) refreshMonthlyTable(currentTableViewMonthYear); if (!document.getElementById("expiredSubsPage").classList.contains("hide-view")) renderExpiredSubs(); }
+    function openAddModal() { if (!currentTableViewMonthYear) { alert("الرجاء اختيار شهر (السنة والشهر) أولاً من الأزرار أعلاه، ثم قم بإضافة المشترك."); return; } editId = null; document.getElementById("modalTitle").innerText = "إضافة اشتراك جديد"; document.getElementById("subName").value = ""; document.getElementById("startDate").value = ""; document.getElementById("endDate").value = ""; document.getElementById("amount").value = ""; document.getElementById("paymentStatus").value = "مدفوع"; document.getElementById("subscriptionModal").style.display = "flex"; }
+    function openEditModal(id) { let sub = subscriptions.find(s => s.id === id); if (!sub) return; editId = id; document.getElementById("modalTitle").innerText = "تعديل الاشتراك"; document.getElementById("subName").value = sub.name; document.getElementById("startDate").value = sub.startDate; document.getElementById("endDate").value = sub.endDate; document.getElementById("amount").value = sub.amount; document.getElementById("paymentStatus").value = sub.paymentStatus; document.getElementById("subscriptionModal").style.display = "flex"; }
+    function saveSubscription() { let name = document.getElementById("subName").value.trim(); let startDate = document.getElementById("startDate").value; let endDate = document.getElementById("endDate").value; let amount = parseFloat(document.getElementById("amount").value); let paymentStatus = document.getElementById("paymentStatus").value; if (!name || !startDate || !endDate || isNaN(amount) || amount <= 0) { alert("يرجى ملء جميع الحقول بشكل صحيح"); return; } if (new Date(endDate) < new Date(startDate)) { alert("تاريخ الانتهاء يجب أن يكون بعد تاريخ البدء"); return; } let monthYear = getYearMonthFromDate(startDate); if (editId !== null) { let idx = subscriptions.findIndex(s => s.id === editId); if (idx !== -1) subscriptions[idx] = { ...subscriptions[idx], name, startDate, endDate, amount, paymentStatus, monthYear }; } else { subscriptions.push({ id: Date.now(), name, startDate, endDate, amount, paymentStatus, monthYear }); } saveToLocal(); closeModal(); updateDashboardStats(); if (currentTableViewMonthYear) refreshMonthlyTable(currentTableViewMonthYear); if (!document.getElementById("expiredSubsPage").classList.contains("hide-view")) renderExpiredSubs(); }
+    function closeModal() { document.getElementById("subscriptionModal").style.display = "none"; editId = null; }
+    function printTable(key) { if (!key) { alert("الرجاء اختيار شهر أولاً"); return; } let [year, month] = key.split('-'); let monthNames = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]; let printTitle = `اشتراكات ${monthNames[parseInt(month)-1]} ${year} - Giants Gym | نظام إدارة الاشتراكات`; document.title = printTitle; window.print(); setTimeout(() => { document.title = originalTitle; }, 500); }
+    function showExpiredPage() { document.getElementById("dashboardView").classList.add("hide-view"); document.getElementById("expiredSubsPage").classList.remove("hide-view"); renderExpiredSubs(); }
+    function renderExpiredSubs() { let today = new Date(); today.setHours(0,0,0,0); let expired = subscriptions.filter(sub => new Date(sub.endDate) < today).sort((a,b) => new Date(b.endDate) - new Date(a.endDate)); let tbody = document.getElementById("expiredTableBody"); if (expired.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">✅ لا يوجد اشتراكات منتهية حالياً</td></tr>`; return; } tbody.innerHTML = expired.map((sub,idx) => { let days = Math.floor((today - new Date(sub.endDate)) / 86400000); return `<tr><td>${idx+1}</td><td>${sub.name}</td><td>${formatDate(sub.endDate)}</td><td>منذ ${days} يوم</td><td>${sub.amount} د.أ</td><td>${sub.paymentStatus}</td></tr>`; }).join(''); }
+    function backToDashboard() { document.getElementById("dashboardView").classList.remove("hide-view"); document.getElementById("expiredSubsPage").classList.add("hide-view"); document.getElementById("monthsPanel").style.display = "none"; document.getElementById("monthlyTableView").classList.add("hide-view"); activeYear = null; currentTableViewMonthYear = null; updateDashboardStats(); }
+    function bindEvents() { document.getElementById("fabAddBtn").addEventListener("click", openAddModal); document.getElementById("expiredFloatBtn").addEventListener("click", showExpiredPage); document.getElementById("closeModalBtn").addEventListener("click", closeModal); document.getElementById("saveSubscriptionBtn").addEventListener("click", saveSubscription); document.getElementById("backHomeFromExpired").addEventListener("click", backToDashboard); window.addEventListener("click", (e) => { if (e.target === document.getElementById("subscriptionModal")) closeModal(); }); }
+    function init() { loadData(); renderYears(); updateDashboardStats(); bindEvents(); document.getElementById("dashboardView").classList.remove("hide-view"); document.getElementById("expiredSubsPage").classList.add("hide-view"); document.getElementById("monthsPanel").style.display = "none"; document.getElementById("monthlyTableView").classList.add("hide-view"); originalTitle = document.title; }
+    init();
+</script>
+</body>
+</html>
